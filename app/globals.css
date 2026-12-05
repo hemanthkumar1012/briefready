@@ -1,0 +1,40 @@
+@import "tailwindcss";
+:root {
+  --navy: #0e1f3d;
+  --blue: #2b59c3;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f8fafc;
+  color: var(--navy);
+  font-family: Arial, sans-serif;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+.card {
+  background: #fff;
+  border: 1px solid #dbe3ef;
+  border-radius: 14px;
+}
+.focus:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+.flash {
+  animation: flash 1s ease;
+}
+@keyframes flash {
+  50% {
+    background: #fef3c7;
+  }
+}
