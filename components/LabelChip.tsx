@@ -9,9 +9,11 @@ export default function LabelChip({ label }: { label: string }) {
           : "! Needs review";
   const c =
     label === "confirmed"
-      ? "bg-green-100 text-green-800"
+      ? "ui-badge ui-badge--green"
       : label === "unclear"
-        ? "bg-amber-100 text-amber-800"
-        : "bg-red-100 text-red-800";
-  return <span className={`rounded-full px-2 py-1 text-xs font-semibold ${c}`}>{x}</span>;
+        ? "ui-badge ui-badge--amber"
+        : label === "missing"
+          ? "ui-badge ui-badge--red"
+          : "ui-badge ui-badge--grey";
+  return <span className={c}>{x}</span>;
 }

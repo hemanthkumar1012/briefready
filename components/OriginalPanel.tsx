@@ -1,4 +1,5 @@
 import type { Point } from "@/lib/types";
+import { Alert, Card } from "./ui";
 
 interface OriginalPanelProps {
   request: string;
@@ -45,13 +46,17 @@ export default function OriginalPanel({ request, points, notices, onPoint }: Ori
     return [
       before,
       <button
+        type="button"
         key={span.points.map((point) => point.id).join("-")}
         onClick={() => onPoint(span.points[0].id)}
-        className={
+        aria-label={`View ${span.points[0].label} point for “${request.slice(span.start, span.end)}”`}
+        className={`evidence-highlight ${
           span.points.some((point) => point.label === "unclear")
-            ? "bg-amber-100 underline decoration-amber-600"
-            : "bg-green-100 underline decoration-green-600"
-        }
+            ? "evidence-highlight--unclear"
+            : span.points.some((point) => point.label === "missing")
+              ? "evidence-highlight--missing"
+              : "evidence-highlight--confirmed"
+        }`}
       >
         {request.slice(span.start, span.end)}
       </button>,
@@ -59,18 +64,25 @@ export default function OriginalPanel({ request, points, notices, onPoint }: Ori
   });
   content.push(request.slice(cursor));
   return (
-    <aside className="card p-5">
-      <h2 className="text-xl font-bold">Original request</h2>
-      <p className="mt-4 whitespace-pre-wrap leading-7">{content}</p>
-      <p className="mt-4 text-sm">
-        Legend: <span className="bg-green-100">Confirmed</span>{" "}
-        <span className="bg-amber-100">Unclear</span>
-      </p>
-      <div className="mt-4 text-sm">
+    <Card className="section-card" id="original-request" aria-labelledby="original-title">
+      <h2 className="section-title" id="original-title">
+        Original request
+      </h2>
+      <p className="section-subtitle">Every highlight links to its evidence card.</p>
+      <p className="request-evidence">{content}</p>
+      <div className="legend" aria-label="Highlight legend">
+        <span>
+          <i className="legend-mark evidence-highlight--confirmed" /> Confirmed
+        </span>
+        <span>
+          <i className="legend-mark evidence-highlight--unclear" /> Unclear
+        </span>
+      </div>
+      <div className="notice-stack">
         {notices.map((notice) => (
-          <p key={notice}>ℹ {notice}</p>
+          <Alert key={notice}>{notice}</Alert>
         ))}
       </div>
-    </aside>
+    </Card>
   );
 }
