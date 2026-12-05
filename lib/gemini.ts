@@ -44,8 +44,7 @@ export async function extractWithGemini(request: string, hints: Scan): Promise<A
         contents,
         config: {
           temperature: 0.1,
-          maxOutputTokens: 2048,
-          thinkingConfig: { thinkingBudget: 0 },
+          maxOutputTokens: 8192,
           responseMimeType: "application/json",
           responseJsonSchema: schema as object,
           abortSignal: controller.signal,
@@ -58,15 +57,16 @@ export async function extractWithGemini(request: string, hints: Scan): Promise<A
       clearTimeout(timer);
     }
   };
-  const deadline = Date.now() + 7500;
+  const deadline = Date.now() + 22000;
   try {
     const result = await call(process.env.GEMINI_MODEL || "gemini-3.5-flash");
     cache.set(cacheKey, result);
     if (cache.size > 50) cache.delete(cache.keys().next().value!);
     return result;
   } catch (e) {
-    const s = Number((e as { status?: number }).status);
-    if (s === 404 || s === 429 || s >= 500)
+    // Any failure (bad request, rate limit, server error, timeout): try the lighter model
+    // once if there is still time left; otherwise the caller falls back to rules-only.
+    if (deadline - Date.now() > 4000)
       return call(process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite");
     throw e;
   }
