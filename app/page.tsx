@@ -3,11 +3,13 @@ import { useEffect, useMemo, useState } from "react";
 import type { AnalysisResult, Point } from "@/lib/types";
 import { samples } from "@/lib/samples";
 import { mask } from "@/lib/mask";
-import { buildBrief, buildChecklist, buildQuestions, readiness } from "@/lib/compose";
+import { buildBrief, buildQuestions } from "@/lib/compose";
 import { briefText, questionsText } from "@/lib/format";
 import LabelChip from "@/components/LabelChip";
 import Toast from "@/components/Toast";
 import { rulesOnlyPoints, scan } from "@/lib/engine";
+import OriginalPanel from "@/components/OriginalPanel";
+import BriefPanel from "@/components/BriefPanel";
 import { z } from "zod";
 const StoredState = z.object({
   text: z.string(),
@@ -176,15 +178,21 @@ export default function Page() {
         </section>
       ) : (
         <section className="mt-6 grid gap-6 lg:grid-cols-2">
-          <aside className="card p-5">
-            <h2 className="text-xl font-bold">Original request</h2>
-            <p className="mt-4 whitespace-pre-wrap leading-7">{result.request}</p>
-            <div className="mt-4 text-sm">
-              {result.notices.map((n) => (
-                <p key={n}>ℹ {n}</p>
-              ))}
-            </div>
-          </aside>
+          <OriginalPanel
+            request={result.request}
+            points={points}
+            notices={result.notices}
+            onPoint={(id) => {
+              setTab("review");
+              setTimeout(
+                () =>
+                  document
+                    .getElementById("point-" + id)
+                    ?.scrollIntoView({ behavior: "smooth", block: "center" }),
+                0,
+              );
+            }}
+          />
           <section className="card p-5">
             <div role="tablist" className="mb-5 flex gap-2 border-b">
               {(["review", "brief", "questions"] as const).map((t) => (
@@ -210,7 +218,11 @@ export default function Page() {
                     {points
                       .filter((p) => p.label === l)
                       .map((p) => (
-                        <article key={p.id} className="mb-2 rounded border p-3">
+                        <article
+                          id={"point-" + p.id}
+                          key={p.id}
+                          className="mb-2 rounded border p-3"
+                        >
                           <div className="flex justify-between gap-2">
                             <b onClick={() => edit(p)} className="cursor-pointer">
                               {p.summary}
@@ -270,40 +282,19 @@ export default function Page() {
               </div>
             )}
             {tab === "brief" && (
-              <div>
-                <p className="mb-3 font-semibold">
-                  {readiness(points).count} of 10 key decisions confirmed
-                </p>
-                <div className="mb-5 h-2 rounded bg-slate-200">
-                  <div
-                    className="h-2 rounded bg-blue-700"
-                    style={{ width: `${readiness(points).count * 10}%` }}
-                  />
-                </div>
-                {brief.map((f) => (
-                  <div className="mb-3" key={f.key}>
-                    <b>{f.label}</b>
-                    <textarea
-                      className="mt-1 w-full rounded border p-2"
-                      value={f.value || "To be confirmed"}
-                      onChange={(e) => setOver({ ...over, [f.key]: e.target.value })}
-                    />
-                  </div>
-                ))}
-                <h3 className="font-bold">Deliverables checklist</h3>
-                {buildChecklist(points).map((x) => (
-                  <label className="block" key={x.id}>
-                    <input type="checkbox" /> {x.text}
-                    {x.unclear && " (To be confirmed)"}
-                  </label>
-                ))}
-                <button
-                  className="mt-4 rounded bg-[#2B59C3] px-3 py-2 text-white"
-                  onClick={() => doCopy(briefText(brief))}
-                >
-                  Copy brief
-                </button>
-              </div>
+              <BriefPanel
+                points={points}
+                overrides={over}
+                onOverride={(key, value) => setOver((previous) => ({ ...previous, [key]: value }))}
+                onReset={(key) =>
+                  setOver((previous) => {
+                    const next = { ...previous };
+                    delete next[key];
+                    return next;
+                  })
+                }
+                onCopy={doCopy}
+              />
             )}
             {tab === "questions" && (
               <div>

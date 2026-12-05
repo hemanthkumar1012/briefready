@@ -1,6 +1,7 @@
 import type { Point } from "../types";
 import { id } from "../types";
 import type { Scan } from "./scan";
+import { isHedgedAt } from "./scan";
 import { deliverables, features } from "./lexicon";
 const mk = (p: Partial<Point>): Point => ({
   id: id(),
@@ -18,11 +19,10 @@ const mk = (p: Partial<Point>): Point => ({
 });
 export function rulesOnlyPoints(text: string, s: Scan): Point[] {
   const out: Point[] = [];
-  const sentence = (pos: number) => s.sentences.find((x) => pos >= x.start && pos <= x.end);
-  const hedged = (pos: number) => {
-    const x = sentence(pos);
-    return !!x && s.hedges.some((h) => h.start >= x.start && h.start <= x.end);
-  };
+  const contentSpans = Array.from(
+    text.matchAll(/(?:we|i)(?:'ll| will)\s+(?:send|provide|give|share|write)\s+[^.!?\n]+/gi),
+  ).map((match) => [match.index!, match.index! + match[0].length]);
+  const hedged = (start: number, end: number) => isHedgedAt(s, [start, end]);
   for (const v of s.vague)
     out.push(
       mk({
@@ -43,7 +43,12 @@ export function rulesOnlyPoints(text: string, s: Scan): Point[] {
     for (const word of words) {
       const re = new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, `gi`);
       for (const m of text.matchAll(re)) {
-        const h = hedged(m.index!);
+        if (
+          category === "feature" &&
+          contentSpans.some(([start, end]) => m.index! >= start && m.index! < end)
+        )
+          continue;
+        const h = hedged(m.index!, m.index! + m[0].length);
         out.push(
           mk({
             category,
@@ -59,7 +64,7 @@ export function rulesOnlyPoints(text: string, s: Scan): Point[] {
       }
     }
   for (const d of s.dates) {
-    const h = hedged(d.start) || /soon|next month/i.test(d.text);
+    const h = hedged(d.start, d.end) || /soon|next month/i.test(d.text);
     out.push(
       mk({
         category: "date",
@@ -74,7 +79,7 @@ export function rulesOnlyPoints(text: string, s: Scan): Point[] {
     );
   }
   for (const m of s.money) {
-    const h = hedged(m.start);
+    const h = hedged(m.start, m.end);
     out.push(
       mk({
         category: "budget",
@@ -99,6 +104,21 @@ export function rulesOnlyPoints(text: string, s: Scan): Point[] {
         quote: q,
         decisionId: /photos|text|content|logo|images/i.test(q) ? "content" : null,
         span: [m.index!, m.index! + q.length],
+      }),
+    );
+  }
+  for (const m of text.matchAll(
+    /\b(?:i run|we run|our|my)\s+(?:(?:a|an|the)\s+)?([^,.!?\n]+(?:\s+in\s+[^,.!?\n]+)?)/gi,
+  )) {
+    const quote = m[1].trim();
+    const start = m.index! + m[0].lastIndexOf(m[1]);
+    out.push(
+      mk({
+        category: "audience",
+        summary: quote.replace(/^(?:a|an|the)\s+/i, ""),
+        quote,
+        decisionId: "client",
+        span: [start, start + quote.length],
       }),
     );
   }

@@ -1,5 +1,12 @@
 export const decisions = [
   [
+    "client",
+    "Client / context",
+    "Client / context",
+    "Who is the client and what context should we know?",
+    "medium",
+  ],
+  [
     "deliverable",
     "What is being built",
     "Deliverable",

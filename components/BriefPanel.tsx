@@ -27,7 +27,10 @@ export default function BriefPanel({ points, overrides, onOverride, onReset, onC
         {score.count} of {score.total} key decisions confirmed
       </p>
       <div className="mb-5 h-2 rounded bg-slate-200">
-        <div className="h-2 rounded bg-blue-700" style={{ width: score.count * 10 + "%" }} />
+        <div
+          className="h-2 rounded bg-blue-700"
+          style={{ width: (score.count / score.total) * 100 + "%" }}
+        />
       </div>
       {fields.map((field) => (
         <section className="mb-3" key={field.key}>

@@ -2,7 +2,7 @@ import type { BriefField, Point, Question } from "./types";
 import { decisions, decision } from "./checklist";
 import { id } from "./types";
 const fields = [
-  ["context", "Client / context"],
+  ["client", "Client / context"],
   ["deliverable", "Deliverable"],
   ["pages", "Pages / screens"],
   ["features", "Key features"],
@@ -16,12 +16,7 @@ const fields = [
 ];
 export function buildBrief(points: Point[], overrides: Record<string, string> = {}): BriefField[] {
   return fields.map(([key, label]) => {
-    const ps = points.filter(
-      (p) =>
-        p.verified &&
-        p.label === "confirmed" &&
-        (p.decisionId === key || (key === "context" && ["audience", "other"].includes(p.category))),
-    );
+    const ps = points.filter((p) => p.verified && p.label === "confirmed" && p.decisionId === key);
     const override = overrides[key];
     return {
       key,
@@ -65,9 +60,13 @@ export function buildQuestions(points: Point[]): Question[] {
     .slice(0, 8);
 }
 export function readiness(points: Point[]) {
+  const decisionIds = new Set<string>(decisions.map((item) => item[0]));
   const settled = new Set(
     points
-      .filter((p) => p.verified && p.label === "confirmed" && p.decisionId)
+      .filter(
+        (p) =>
+          p.verified && p.label === "confirmed" && p.decisionId && decisionIds.has(p.decisionId),
+      )
       .map((p) => p.decisionId),
   );
   return { count: settled.size, total: decisions.length };

@@ -22,19 +22,21 @@ export function scan(text: string): Scan {
   }
   if (text.slice(start).trim())
     sentences.push({ start, end: text.length, text: text.slice(start) });
-  const vague = vagueTerms.flatMap((entry) =>
-    all(text, new RegExp(`\\b${entry.term.replace("-", "\\-")}\\b`, `gi`)).map((x) => ({
-      ...x,
-      term: x.text,
-      entry,
-    })),
-  );
   const hedge = hedges.flatMap((phrase) =>
     all(text, new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi")).map((x) => ({
       ...x,
       phrase: x.text,
       sentenceIndex: sentences.findIndex((s) => x.start >= s.start && x.start <= s.end),
     })),
+  );
+  const vague = vagueTerms.flatMap((entry) =>
+    all(text, new RegExp(`\\b${entry.term.replace("-", "\\-")}\\b`, `gi`))
+      .filter((x) => !hedge.some((h) => x.start < h.end && h.start < x.end))
+      .map((x) => ({
+        ...x,
+        term: x.text,
+        entry,
+      })),
   );
   const dates = all(
     text,
@@ -45,4 +47,21 @@ export function scan(text: string): Scan {
     /(?:₹|Rs\.?|INR|\$)\s?\d[\d,]*(?:k)?\b|\bbudget\s+(?:of|is)\s+\d[\d,]*(?:k)?\b/gi,
   );
   return { sentences, vague, hedges: hedge, dates, money };
+}
+
+export function isHedgedAt(scan: Scan, span: [number, number]): boolean {
+  const sentence = scan.sentences.find((item) => span[0] >= item.start && span[0] <= item.end);
+  if (!sentence) return false;
+  return scan.hedges.some((hedge) => {
+    if (hedge.start < sentence.start || hedge.end > sentence.end) return false;
+    if (span[0] < hedge.end && hedge.start < span[1]) return true;
+    const gapStart = Math.min(span[1], hedge.end);
+    const gapEnd = Math.max(span[0], hedge.start);
+    const between = scan.sentences[hedge.sentenceIndex]?.text.slice(
+      gapStart - sentence.start,
+      gapEnd - sentence.start,
+    );
+    if (!between || /[,;]|\b(?:but|and)\b/i.test(between)) return false;
+    return (between.match(/[\p{L}\p{N}]+/gu) || []).length <= 4;
+  });
 }

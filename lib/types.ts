@@ -12,6 +12,20 @@ export const categories = [
   "content",
   "other",
 ] as const;
+export const decisionIds = [
+  "deliverable",
+  "pages",
+  "features",
+  "deadline",
+  "budget",
+  "content",
+  "approval",
+  "style",
+  "hosting",
+  "support",
+  "client",
+  "none",
+] as const;
 export type Label = (typeof labels)[number];
 export type Category = (typeof categories)[number];
 export const PointSchema = z.object({
@@ -59,7 +73,7 @@ export const AiPointSchema = z.object({
   quote: z.string(),
   reason: z.string().nullable(),
   question: z.string().nullable(),
-  decisionId: z.string().nullable(),
+  decisionId: z.enum(decisionIds),
 });
 export const AiResponseSchema = z.object({
   isProjectRequest: z.boolean(),
@@ -72,14 +86,14 @@ export const AiResponseSchema = z.object({
     "other",
     "unknown",
   ]),
-  points: z.array(AiPointSchema),
-  missingDecisionIds: z.array(z.string()),
+  points: z.array(AiPointSchema).max(20),
+  missingDecisionIds: z.array(z.enum(decisionIds)),
   extraMissing: z.array(
     z.object({
       summary: z.string(),
       reason: z.string(),
       question: z.string(),
-      decisionId: z.string().nullable(),
+      decisionId: z.enum(decisionIds),
     }),
   ),
 });
