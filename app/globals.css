@@ -2603,3 +2603,31 @@ button.ui-chip:hover {
     padding: 13px;
   }
 }
+
+/* FINAL PRODUCTION THEME OVERRIDE */
+body {
+  background: #f7f0ed !important;
+  color: #21131f !important;
+  font-family: "DM Sans", Inter, sans-serif !important;
+}
+
+.hero h1 {
+  background: linear-gradient(118deg, #301529, #8c3f63, #b9787d) !important;
+  background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+.brand-mark,
+.ui-button--primary {
+  background: linear-gradient(135deg, #8c3f63, #4d1f3b) !important;
+}
+
+.input-card,
+.ui-card,
+.card,
+.point-card,
+.question-row {
+  background: #fffaf6 !important;
+  border-color: #ddc4c0 !important;
+}
