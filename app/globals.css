@@ -1979,6 +1979,88 @@ button.ui-chip:hover {
   background: rgb(255 255 255 / 44%);
 }
 
+/* Live reference palette: this final layer intentionally wins over legacy studio styles. */
+:root {
+  --navy: #21131f;
+  --cobalt: #6c2d50;
+  --soft: #f7f0ed;
+  --line: #e5d4d0;
+  --muted: #725f68;
+}
+
+body {
+  color: #21131f;
+  font-family: "DM Sans", Inter, "Segoe UI", Arial, sans-serif;
+  background:
+    radial-gradient(circle at 4% -10%, rgb(185 120 125 / 20%), transparent 28rem),
+    radial-gradient(circle at 100% 0%, rgb(108 45 80 / 15%), transparent 26rem), #f7f0ed;
+}
+
+.topbar,
+.site-footer {
+  background: rgb(255 250 247 / 86%);
+  border-color: #e5d4d0;
+}
+
+.brand-mark,
+.ui-button--primary {
+  background: linear-gradient(135deg, #8c3f63, #6c2d50 58%, #4d1f3b);
+}
+
+.brand-name,
+.hero h1,
+.document-title {
+  font-family: "Space Grotesk", "DM Sans", sans-serif;
+}
+
+.hero h1 {
+  background: linear-gradient(118deg, #301529 12%, #713252 48%, #a15c69 90%);
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.input-card,
+.ui-card,
+.card,
+.point-card,
+.question-row {
+  background: linear-gradient(145deg, #fffaf6, #f3e2df);
+  border-color: #ddc4c0;
+}
+
+.request-input {
+  background: #fffdfa;
+  border-color: #ddc4c0;
+}
+
+.ui-button--secondary,
+.ui-chip {
+  background: linear-gradient(145deg, #fffdfb, #f0dfda);
+  border-color: #d7bbb9;
+  color: #4d1f3b;
+}
+
+.ui-tabs {
+  background: rgb(255 248 245 / 92%);
+}
+
+.ui-tab[aria-selected="true"] {
+  border-bottom-color: #8c3f63;
+  color: #4d1f3b;
+}
+
+.category-tag,
+.question-number {
+  background: #f2dfdb;
+  color: #63304b;
+}
+
+.quote-block {
+  background: #f4e4e0;
+  border-left-color: #8c3f63;
+}
+
 /* Monochrome studio mode — deliberate depth with no colour dependency. */
 :root {
   --navy: #080808;
