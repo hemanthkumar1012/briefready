@@ -1731,6 +1731,88 @@ button.ui-chip:hover {
   }
 }
 
+/* Final palette override: keep the reference-inspired berry/fig theme last in cascade. */
+:root {
+  --navy: #21131f;
+  --cobalt: #6c2d50;
+  --soft: #f7f0ed;
+  --line: #e5d4d0;
+  --muted: #725f68;
+}
+
+body {
+  color: #21131f;
+  font-family: "DM Sans", Inter, "Segoe UI", Arial, sans-serif;
+  background: #f7f0ed;
+}
+
+.brand-mark,
+.ui-button--primary {
+  background: linear-gradient(135deg, #8c3f63, #6c2d50 58%, #4d1f3b);
+}
+
+.brand-name,
+.hero h1,
+.document-title {
+  font-family: "Space Grotesk", "DM Sans", sans-serif;
+}
+
+.hero h1 {
+  background: linear-gradient(118deg, #301529 12%, #713252 48%, #a15c69 90%);
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.input-card,
+.ui-card,
+.card {
+  background: linear-gradient(145deg, #fffaf6, #f3e2df);
+  border-color: #ddc4c0;
+}
+
+.request-input {
+  background: #fffdfa;
+  border-color: #ddc4c0;
+}
+
+.ui-button--secondary,
+.ui-chip {
+  background: linear-gradient(145deg, #fffdfb, #f0dfda);
+  border-color: #d7bbb9;
+  color: #4d1f3b;
+}
+
+.ui-tabs {
+  background: rgb(255 248 245 / 92%);
+}
+
+.ui-tab[aria-selected="true"] {
+  border-bottom-color: #8c3f63;
+  color: #4d1f3b;
+}
+
+.point-card,
+.question-row {
+  background: linear-gradient(145deg, #fffdfb, #f9efec);
+  border-color: #e2cfcb;
+}
+
+.category-tag {
+  background: #f2dfdb;
+  color: #63304b;
+}
+
+.quote-block {
+  background: #f4e4e0;
+  border-left-color: #8c3f63;
+}
+
+.question-number {
+  background: linear-gradient(145deg, #fff, #efd8d5);
+  color: #6c2d50;
+}
+
 /* Premium visual finish: layered colour, glass surfaces and tactile controls. */
 :root {
   --violet: #7256e8;
